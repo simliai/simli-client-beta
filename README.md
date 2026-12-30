@@ -13,9 +13,9 @@ By using this repository, or any package built from it, you acknowledge and agre
 2. **The beta is not held to the same standard as the stable SDK.** It does not carry the same expectations of stability, performance, compatibility, test coverage, documentation or support. Defects, interruptions and incomplete features are to be expected.
 3. **It may change or be withdrawn at any time.** APIs, default settings, behaviour and output may change between versions, without prior notice, a deprecation period or a migration path. A feature's presence here is not a commitment to release it.
 4. **It is not recommended for production.** If you choose to deploy it, you are responsible for evaluating whether it suits your use, for testing it, and for having a fallback in place.
-5. **It is provided "as is", without warranty of any kind,** as set out in the [license](LICENSE). Service levels and support commitments that apply to Simli's stable products do not extend to the beta, unless Simli has agreed otherwise with you in writing.
+5. **It is provided "as is", without warranty of any kind,** as set out in the [license](LICENSE). It comes without [service levels or support commitments](#service-levels-and-support).
 
-These terms supplement [Simli's terms](https://www.simli.com/legal), which continue to apply to your use of Simli's services. **If you do not agree, do not use this repository; use the stable SDK instead.**
+**If you do not agree, do not use this repository; use the stable SDK instead.**
 
 Some beta features report performance data to Simli by default. See [Performance telemetry](#performance-telemetry) for what is sent, and how to turn it off.
 
@@ -486,3 +486,9 @@ If three P2P attempts in a row fail, `start()` makes the remaining retries in Li
 ## License
 
 MIT
+
+## Service levels and support
+
+The beta is provided without any service level agreement (SLA) or support commitment. Any uptime, performance, response-time or support commitments that apply to Simli's stable products do not extend to this repository, to packages built from it, or to the experimental server-side features used through it, unless Simli has agreed otherwise with you in writing.
+
+Feedback and issue reports are welcome and are reviewed as time allows, but a response, a fix or a release date is not guaranteed.
