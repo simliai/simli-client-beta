@@ -35,7 +35,7 @@ Sessions use server-rendered video over **LiveKit** by default, as with the stab
 The beta isn't on npm. Install it from this repository, at a fixed version:
 
 ```bash
-npm install github:simliai/simli-client-beta#v4.0.0-beta.1
+npm install github:simliai/simli-client-beta#v4.0.0-beta.2
 ```
 
 It's a package of its own, `simli-client-beta`, so it can be installed next to `simli-client`. Always name a version: without one you get the latest commit, which can break your app at any time.
@@ -92,10 +92,22 @@ The 3.x constructor (`new SimliClient(session_token, video, audio, null)`) works
 
 ## Animate (opt-in): the avatar drawn in the browser
 
-Two things turn it on: `SimliClient.prepare()` when the page loads, and `transport_mode: "animate"` for the session.
+It takes three things: `includePackageUrls: true` when you mint the token, `SimliClient.prepare()` when the page loads, and `transport_mode: "animate"` for the session.
 
 ```ts
-// As the page loads, not when the call starts
+// On your server: also return the links to the avatar's files
+const token = await generateSimliSessionToken({
+    apiKey: process.env.SIMLI_API_KEY!,
+    config: {
+        faceId: "c060fe44-9b14-43e8-b92c-83a0e230db11",
+        includePackageUrls: true,
+    },
+});
+res.json(token); // the whole object, not only its session_token
+```
+
+```ts
+// In the browser, as the page loads, not when the call starts
 const prepared = SimliClient.prepare();
 
 // Later, for a call
@@ -115,6 +127,8 @@ client.on("transport", ({ mode }) => console.log("Active transport:", mode)); //
 client.on("fallback", ({ to, reason }) => console.log(`Fell back to ${to}: ${reason}`));
 await client.start();
 ```
+
+**Without the links, the avatar can't load,** and the session uses `fallbackTransport`. They work for 5 minutes, or for `asset_expiry_seconds`, so mint the token shortly before the call. If access to the avatar can't be checked at that moment, the token comes without them, and `warnings` says so: mint another a few seconds later.
 
 A device without WebGPU, or too slow for it, uses `fallbackTransport` with the same token. The `animate` options alone don't turn Animate on: the session then uses LiveKit, and the console says so.
 
@@ -420,10 +434,13 @@ interface SimliSessionRequest {
     background_id?: string | null; // an id from POST /assets/backgrounds
     foreground_id?: string | null; // an id from POST /assets/foregrounds
 
-    // Animate / WebGPU options
-    styleId?: string | null;
-    includePackageUrls?: boolean; // default true: return presigned assets.simli.ai/avatar/<face_id>/... URLs
-    wasmVersion?: string | null; // optional immutable WASM release pin (e.g. "2026-12-16")
+    // Animate only
+    includePackageUrls?: boolean; // default false. Return links to the avatar's files, which Animate needs
+    asset_expiry_seconds?: number; // how long those links work, 60 to 86400, default 300
+    styleId?: string | null; // the avatar's style
+    wasmVersion?: string | null; // a renderer version, leave out for the default
+
+    token_expiry_seconds?: number; // how long the token can start a session, 60 to 86400, default 300
 }
 
 interface SimliSessionToken {
@@ -431,9 +448,12 @@ interface SimliSessionToken {
     warnings: string[]; // out-of-range camera values, dropped background/foreground ids
     training_allowed?: boolean; // whether the account lets Simli train on its data. No effect on telemetry
     protocol_version?: number | null; // Animate WS wire protocol version (e.g. 2)
-    package_urls?: Record<string, string> | null; // presigned assets.simli.ai/avatar/<face_id>/... URLs
+
+    // Only with includePackageUrls
+    package_urls?: Record<string, string> | null; // links to the avatar's files, by path
     package_urls_expires_at?: number | null; // Unix timestamp (seconds)
-    wasm_url?: string | null; // versioned renderer WASM URL (https://assets.simli.ai/sdk/<hash>)
+    background_url?: string | null; // the session's background
+    wasm_url?: string | null; // the renderer (https://assets.simli.ai/sdk/<hash>)
     wasm_integrity?: string | null; // Subresource Integrity hash (sha384-...)
 }
 

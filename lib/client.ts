@@ -192,13 +192,19 @@ interface SimliSessionRequest {
      * for the avatar's own. Change it live with setForeground.
      */
     foreground_id?: string | null;
-    /** Optional Animate style id (e.g. `"natural_6"`). */
-    style_id?: string;
-    /** Optional renderer WASM version hint forwarded to `/compose/token`. */
-    wasm_version?: string;
+    /**
+     * Return links to the avatar's files (`package_urls`) with the token, and which
+     * renderer to use. Animate can't load an avatar without them. Trinity-2 only.
+     * Defaults to false.
+     */
+    includePackageUrls?: boolean;
+    /** The avatar's style on Animate (e.g. `"natural_6"`). */
+    styleId?: string | null;
+    /** The renderer version `includePackageUrls` names. Leave it out for Simli's default. */
+    wasmVersion?: string | null;
     /** Session token TTL in seconds (`60..86400`, default `300`). */
     token_expiry_seconds?: number;
-    /** Signed asset URL TTL in seconds (`60..86400`, default `300`). */
+    /** How long the links of `includePackageUrls` work, in seconds (`60..86400`, default `300`). */
     asset_expiry_seconds?: number;
 }
 

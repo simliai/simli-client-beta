@@ -296,7 +296,7 @@ export class PerfTelemetry {
     constructor(
         option: boolean | TelemetryOptions | undefined,
         logger: Logger,
-        sdkVersion = "4.0.0-beta.1",
+        sdkVersion = "4.0.0-beta.2",
     ) {
         this.logger = logger;
         this.sdkVersion = sdkVersion;

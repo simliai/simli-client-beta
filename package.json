@@ -1,6 +1,6 @@
 {
     "name": "simli-client-beta",
-    "version": "4.0.0-beta.1",
+    "version": "4.0.0-beta.2",
     "description": "Experimental beta channel of Simli's browser client. Not for production: use simli-client.",
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
