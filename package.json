@@ -1,0 +1,45 @@
+{
+    "name": "simli-client-beta",
+    "version": "4.0.0-beta.1",
+    "description": "Experimental beta channel of Simli's browser client. Not for production: use simli-client.",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "scripts": {
+        "build": "tsc",
+        "prepare": "npm run build",
+        "test": "npm run build && node --test tests/*.test.mjs"
+    },
+    "keywords": [
+        "simli",
+        "animate",
+        "webgpu",
+        "webrtc",
+        "faces",
+        "ai",
+        "beta"
+    ],
+    "author": "Simli",
+    "license": "MIT",
+    "files": [
+        "/dist",
+        "/lib"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/simliai/simli-client-beta.git"
+    },
+    "bugs": {
+        "url": "https://github.com/simliai/simli-client-beta/issues"
+    },
+    "homepage": "https://github.com/simliai/simli-client-beta#readme",
+    "devDependencies": {
+        "@types/node": "^20.14.11",
+        "typescript": "^5.7.3"
+    },
+    "dependencies": {
+        "livekit-client": "^2.26.3"
+    },
+    "publishConfig": {
+        "tag": "beta"
+    }
+}
