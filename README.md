@@ -181,6 +181,61 @@ client.setAnimateViewport("fixed");                      // back to the default
 - It never renders more pixels than the GPU benchmark allowed, so a large element shows the picture scaled up.
 - WebRTC sessions keep the size they started with.
 
+### Backgrounds and styling
+
+The browser draws the avatar on a transparent canvas, and `background` sets what's behind it. By default, that's the avatar's own background, or the one its token names with `background_id`.
+
+```ts
+animate: { faceId, background: "transparent" }
+
+client.setAnimateBackground("transparent");                              // or live, during a session
+client.setAnimateBackground("https://example.com/office.jpg");           // an image
+client.setAnimateBackground("linear-gradient(160deg, #1e293b, #0f172a)"); // any CSS background
+client.setAnimateBackground("default");                                  // back to the default
+```
+
+- `"transparent"`, or `null`, shows whatever your page has behind the avatar.
+- An image's URL has to start with `https://`, `http://`, `/`, `data:` or `blob:`. It covers the element, centred. Anything else is taken as a CSS `background` value, so for another fit, write it out: `url("/office.jpg") center / contain no-repeat`.
+- `setBackground()` and `setForeground()`, which take the id of an upload, are for server-rendered video. On Animate they change nothing and send a `warning` event: use `setAnimateBackground()`, and lay your own element over the avatar for a foreground.
+
+#### A video behind the avatar
+
+Put your own `<video>` behind the avatar's, and use `background: "transparent"`:
+
+```html
+<div class="stage">
+    <video class="backdrop" src="/office.mp4" autoplay muted loop playsinline></video>
+    <video id="simli-video" class="avatar" autoplay playsinline></video>
+</div>
+<audio id="simli-audio" autoplay></audio>
+```
+
+```css
+.stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+}
+.backdrop,
+.avatar {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+```
+
+#### Styling the avatar
+
+On Animate, the avatar is a `<canvas>` that the SDK puts right after your `videoElement`, which it hides during the session.
+
+- **Style it with classes.** The canvas gets the classes of your `videoElement`, and its inline `width`, `height`, `object-fit` and `object-position`. It doesn't get the element's `id` or other inline styles, so a rule for `#simli-video` doesn't reach it.
+- To style only the canvas, use `canvas[data-simli-animate]`.
+
+#### When transparency isn't available
+
+Server-rendered video always has a background. A session that falls back to it covers what's behind the avatar, so check that your page looks right that way too. The `transport` event says which one a session uses. `useVideoElement: true` also gives a video without transparency.
+
 ### Turning Animate off
 
 Leave `transport_mode` out, or pass `"livekit"` or `"p2p"`. `force_webrtc: true` turns it off whatever `transport_mode` says, which suits a switch of your own. An explicit `force_webrtc: false` turns it on, with `transport_mode` as the fallback.
@@ -439,6 +494,7 @@ The constructor throws on an invalid `audioBufferSize` or `SimliWSURL`, and in `
 | `listenToMediastreamTrack(track: MediaStreamTrack)` | Streams an audio track, such as a microphone or a TTS WebRTC track, to Simli. |
 | `listenToAudioElement(audioEl: HTMLAudioElement)` | Streams what an `<audio>` element plays to Simli, and mutes that element locally. You hear the avatar through `audioElement` instead. An element can only be captured once. |
 | `setBackground(backgroundId: string \| null)` | Trinity-2 only. Shows one of your uploaded backgrounds behind the avatar. `null` goes back to the avatar's own. It applies a moment later, once loaded, and the last call wins. Throws if the id isn't a 36-character UUID. A refusal arrives as a `warning` event. |
+| `setAnimateBackground(background: string \| null)` | Animate only. Sets what's behind the avatar: `"transparent"` or `null`, an image URL, a CSS `background` value, or `"default"`. See [Backgrounds and styling](#backgrounds-and-styling). |
 | `setForeground(foregroundId: string \| null)` | Trinity-2 only. Lays one of your uploaded foregrounds over the avatar. `null` removes it. Otherwise it works like `setBackground`. |
 | `setCamera(camera: CameraSetting \| null, options?: { lerpSeconds?: number })` | Trinity-2 only. Moves the camera, as offsets on top of the avatar's own framing. Each call replaces the whole camera, the starting one included: fields left out are neutral, and `null` goes back to the avatar's own framing. It cuts, unless `lerpSeconds` is above 0: then it glides there over that many seconds, from wherever the camera is now. A value outside its supported range is applied all the same, with a `warning` event. Throws on a value that isn't a finite number, and if the connection isn't open. |
 | `on(event, callback)` | Registers an event handler. Register handlers before `start()`. They stay registered across retries. |
